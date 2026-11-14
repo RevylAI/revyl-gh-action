@@ -501,6 +501,62 @@ describe('CLI arguments built by the composite actions', () => {
     }
   })
 
+  describe('error_message on runs with a usage notice', () => {
+    const notice =
+      "80% of this month's free minutes used (480 of 600 iOS min). Upgrade to Pro to keep running."
+    const runOutput = fields =>
+      JSON.stringify(
+        {
+          billing_notice: { level: 'warning', message: notice },
+          error: '',
+          status: 'completed',
+          task_id: 'task-123',
+          ...fields
+        },
+        null,
+        2
+      )
+
+    for (const [actionFile, stepName, resource] of [
+      ['run-test/action.yml', 'Run via CLI', 'test'],
+      ['run-test/action.yml', 'Run via CLI', 'workflow'],
+      ['run-workflow/action.yml', 'Execute workflow via CLI', 'workflow']
+    ]) {
+      const inputs = { [`${resource}-id`]: 'target-123' }
+
+      it(`${actionFile} reports no error for a ${resource} run that passed with a usage notice`, () => {
+        const result = run(actionFile, stepName, inputs, {
+          cliOutput: runOutput({ success: true })
+        })
+
+        expect(result.outputs).toContain('success=true')
+        expect(result.outputs).not.toContain('error_message=')
+        expect(result.summary).not.toContain('**Error:**')
+      })
+
+      it(`${actionFile} does not report the usage notice as the error of a failed ${resource} run`, () => {
+        const result = runFailing(actionFile, stepName, inputs, {
+          cliOutput: runOutput({ success: false, status: 'failed' }),
+          cliExitCode: 1
+        })
+
+        expect(result.outputs).toContain('success=false')
+        expect(result.outputs).not.toContain('error_message=')
+        expect(result.summary).not.toContain('**Error:**')
+      })
+
+      it(`${actionFile} still reports a failed ${resource} run's message when the CLI returns no error field`, () => {
+        const result = runFailing(actionFile, stepName, inputs, {
+          cliOutput: JSON.stringify({ message: 'Target not found' }),
+          cliExitCode: 1
+        })
+
+        expect(result.outputs).toContain('error_message=Target not found\n')
+        expect(result.summary).toContain('**Error:** Target not found\n')
+      })
+    }
+  })
+
   describe('build the run used', () => {
 
     const workflowTest = (testName, branchName, buildID, buildVersion) => ({

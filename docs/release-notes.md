@@ -1,5 +1,17 @@
 # Release Notes
 
+## Unreleased
+
+### Fixes
+
+- `run-test` and `run-workflow` no longer report a usage notice as the run's
+  error. When the CLI's output carried a `billing_notice` and no error, the
+  notice's text was written to `error_message` and to the job summary's
+  **Error** line, on passing runs too. `error_message` now stays empty for those
+  runs, and a failed run still reports its own error.
+
+---
+
 ## v2.4.0 - Run the checkout's test files (2026-11-12)
 
 ### Changes

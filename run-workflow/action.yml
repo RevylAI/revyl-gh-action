@@ -448,11 +448,11 @@ runs:
         fi
 
         ERROR="$(extract_string error)"
-        if [ -z "${ERROR}" ]; then
+        if [ -z "${ERROR}" ] && [ $EXIT_CODE -ne 0 ] && ! grep -q '"billing_notice"' <<< "${OUTPUT}"; then
           ERROR="$(extract_string message)"
-        fi
-        if [ -z "${ERROR}" ]; then
-          ERROR="$(extract_string detail)"
+          if [ -z "${ERROR}" ]; then
+            ERROR="$(extract_string detail)"
+          fi
         fi
         if [ -n "${ERROR}" ]; then
           echo "error_message=${ERROR}" >> $GITHUB_OUTPUT

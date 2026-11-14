@@ -471,7 +471,7 @@ runs:
 
         # Parse error message
         ERROR="$(extract_string error)"
-        if [ -z "${ERROR}" ]; then
+        if [ -z "${ERROR}" ] && [ $EXIT_CODE -ne 0 ] && ! grep -q '"billing_notice"' <<< "${OUTPUT}"; then
           ERROR="$(extract_string message)"
         fi
         if [ -n "${ERROR}" ]; then
