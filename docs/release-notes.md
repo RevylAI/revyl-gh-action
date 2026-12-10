@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Deprecations
+
+- The `retries` input of `run-test` and `run-workflow` is deprecated and has no
+  effect. The Revyl CLI no longer supports whole-test retries, so each test runs
+  once; the actions no longer pass `--retries` to it. Workflows that still set
+  `retries` keep working and get a deprecation warning. The input will be
+  removed in a future major release, so remove it from your workflows.
+
 ### Fixes
 
 - `run-test` and `run-workflow` no longer report a usage notice as the run's

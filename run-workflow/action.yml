@@ -43,9 +43,14 @@ inputs:
       folder up. Omit to run at the workspace root.'
     required: false
   retries:
-    description: 'Number of retries for failed tests within the workflow.'
+    description:
+      'DEPRECATED: Has no effect. Whole-test retries are no longer supported;
+      each test in the workflow runs once.'
     required: false
-    default: '1'
+    deprecationMessage:
+      'retries is deprecated and has no effect: whole-test retries are no longer
+      supported. It will be removed in a future release; remove it from your
+      workflow.'
   timeout:
     description: 'Timeout in seconds for the workflow execution. Default 3600.'
     required: false
@@ -298,10 +303,6 @@ runs:
 
         ARGS=""
         REQUESTED_NO_WAIT="${{ inputs.no-wait }}"
-
-        if [ "${{ inputs.retries }}" != "1" ]; then
-          ARGS="${ARGS} --retries ${{ inputs.retries }}"
-        fi
 
         if [ "${{ inputs.timeout }}" != "3600" ]; then
           ARGS="${ARGS} --timeout ${{ inputs.timeout }}"

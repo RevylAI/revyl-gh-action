@@ -171,7 +171,6 @@ execution.
   uses: RevylAI/revyl-gh-action/run-test@main
   with:
     test-id: 'your-test-id'
-    retries: '2'
     build-id: 'specific-build-id'
     timeout: '2400' # 40 minutes
   env:
@@ -185,7 +184,7 @@ execution.
 | `test-id`           | ID of the test to run                                      | No\*     |              |
 | `workflow-id`       | ID of the workflow to run (preferred)                      | No\*     |              |
 | `workflow_id`       | Deprecated alias for `workflow-id`                         | No       |              |
-| `retries`           | Number of retries for failed tests                         | No       | `1`          |
+| `retries`           | Deprecated; has no effect                                  | No       |              |
 | `build-id`          | Exact build ID to run; test runs only                      | No       |              |
 | `build-version-id`  | Deprecated alias for `build-id`                            | No       |              |
 | `branch`            | Revyl branch to run on; a `build-id` must belong to it     | No       | Saved choice |

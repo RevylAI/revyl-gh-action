@@ -18,9 +18,14 @@ inputs:
     description: 'The test ID to run'
     required: false
   retries:
-    description: 'Number of retry attempts (1-5)'
+    description:
+      'DEPRECATED: Has no effect. Whole-test retries are no longer supported;
+      each test runs once.'
     required: false
-    default: '1'
+    deprecationMessage:
+      'retries is deprecated and has no effect: whole-test retries are no longer
+      supported. It will be removed in a future release; remove it from your
+      workflow.'
   build-id:
     description: 'Exact build ID to run (overrides the saved choice)'
     required: false
@@ -336,10 +341,6 @@ runs:
 
         # Build arguments
         ARGS=""
-
-        if [ "${{ inputs.retries }}" != "1" ]; then
-          ARGS="${ARGS} --retries ${{ inputs.retries }}"
-        fi
 
         if [ "$TYPE" = "test" ] && [ -n "${BUILD_ID}" ]; then
           ARGS="${ARGS} --build-id ${BUILD_ID}"

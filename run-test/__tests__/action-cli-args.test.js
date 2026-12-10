@@ -231,6 +231,15 @@ describe('CLI arguments built by the composite actions', () => {
       expect(result.outputs).toContain('task_id=task-123')
     })
 
+    it.each([
+      [{ 'test-id': 'test-123' }, ['test', 'run', 'test-123']],
+      [{ 'workflow-id': 'wf-123' }, ['workflow', 'run', 'wf-123']]
+    ])('ignores the deprecated retries input for %o', (target, command) => {
+      const result = runTest({ ...target, retries: '3' })
+
+      expect(result.cliArgs).toEqual([...command, ...JSON_FLAGS])
+    })
+
     it('passes branch as one argument even with spaces and slashes', () => {
       const result = runTest({
         'test-id': 'test-123',
@@ -339,6 +348,17 @@ describe('CLI arguments built by the composite actions', () => {
         ...JSON_FLAGS
       ])
       expect(result.outputs).toContain('status=completed')
+    })
+
+    it('ignores the deprecated retries input', () => {
+      const result = runWorkflow({ 'workflow-id': 'wf-123', retries: '3' })
+
+      expect(result.cliArgs).toEqual([
+        'workflow',
+        'run',
+        'wf-123',
+        ...JSON_FLAGS
+      ])
     })
 
     it('passes branch as one argument', () => {

@@ -171,7 +171,7 @@ jobs:
 | `all-branches`      | Run every app on its newest build across all branches                   | No       | `false`       |
 | `from-checkout`     | Run the checkout's test files instead of the saved copies               | No       | From config   |
 | `working-directory` | Folder to run the CLI in, such as the project's subfolder               | No       | Workspace     |
-| `retries`           | Number of retries for failed tests in the workflow                      | No       | `1`           |
+| `retries`           | Deprecated; has no effect                                               | No       |               |
 | `timeout`           | Timeout in seconds for workflow execution                               | No       | `3600`        |
 | `backend-url`       | Override backend base URL                                               | No       |               |
 | `no-wait`           | Launch and exit immediately without waiting for completion              | No       | `false`       |

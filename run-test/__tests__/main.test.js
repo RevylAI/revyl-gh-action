@@ -149,7 +149,6 @@ describe('run function', () => {
       const map = {
         'test-id': null,
         'workflow-id': null,
-        retries: '0',
         'build-version-id': null,
         timeout: '5',
         'no-wait': ''
@@ -171,7 +170,6 @@ describe('run function', () => {
       const map = {
         'test-id': 'test_1',
         'workflow-id': 'wf_1',
-        retries: '0',
         'build-version-id': null,
         timeout: '5',
         'no-wait': ''
@@ -205,7 +203,6 @@ describe('run function', () => {
       const map = {
         'test-id': 'test_123',
         'workflow-id': null,
-        retries: '0',
         'build-version-id': null,
         timeout: '5',
         'no-wait': ''
@@ -230,6 +227,35 @@ describe('run function', () => {
     expect(core.setFailed).not.toHaveBeenCalled()
   })
 
+  it('does not send the deprecated retries input to the backend', async () => {
+    process.env['REVYL_API_KEY'] = 'test-token'
+    global.__MOCK_TASK_ID__ = 'task_test_retries'
+    global.__MOCK_EVENT__ = 'test_completed'
+
+    core.getInput.mockImplementation(name => {
+      const map = {
+        'test-id': 'test_123',
+        retries: '3',
+        timeout: '5',
+        'no-wait': ''
+      }
+      return map[name]
+    })
+
+    mockHttpClient.postJson.mockResolvedValue({
+      statusCode: 200,
+      result: { task_id: 'task_test_retries' }
+    })
+
+    const main = require('../src/main')
+    await main.run()
+
+    expect(mockHttpClient.postJson).toHaveBeenCalledWith(
+      'https://backend.revyl.ai/api/v1/execution/api/execute_test_id_async',
+      { test_id: 'test_123' }
+    )
+  })
+
   it('queues and completes a workflow by workflow-id', async () => {
     process.env['REVYL_API_KEY'] = 'test-token'
     const taskId = 'task_wf_123'
@@ -240,7 +266,6 @@ describe('run function', () => {
       const map = {
         'test-id': null,
         'workflow-id': 'wf_123',
-        retries: '0',
         'build-version-id': null,
         timeout: '5',
         'no-wait': ''
@@ -276,7 +301,6 @@ describe('run function', () => {
         'test-id': null,
         'workflow-id': null,
         workflow_id: 'wf_alias_123',
-        retries: '0',
         'build-version-id': null,
         timeout: '5',
         'no-wait': ''
@@ -310,7 +334,6 @@ describe('run function', () => {
       const map = {
         'test-id': 'test_123',
         'workflow-id': null,
-        retries: '0',
         'build-version-id': null,
         timeout: '5',
         'no-wait': ''
@@ -334,7 +357,6 @@ describe('run function', () => {
       const map = {
         'test-id': 'test_123',
         'workflow-id': null,
-        retries: '0',
         'build-version-id': null,
         timeout: '5',
         'no-wait': ''
@@ -362,7 +384,6 @@ describe('run function', () => {
       const map = {
         'test-id': 'test_123',
         'workflow-id': null,
-        retries: '0',
         'build-version-id': null,
         timeout: '5',
         'no-wait': 'true'
@@ -398,7 +419,6 @@ describe('run function', () => {
       const map = {
         'test-id': null,
         'workflow-id': 'wf_123',
-        retries: '0',
         'build-version-id': null,
         timeout: '5',
         'no-wait': 'true'

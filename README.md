@@ -85,8 +85,8 @@ The scripts upload to the app's default branch.
 
 ### Run Test Action (`run-test`)
 
-Execute Revyl tests or workflows with real-time SSE monitoring, automatic
-retries, and shareable report generation.
+Execute Revyl tests or workflows with real-time SSE monitoring and shareable
+report generation.
 
 **Key Features:**
 
@@ -110,7 +110,7 @@ retries, and shareable report generation.
 | `all-branches`      | No       | Run on the newest build across all branches   | `false`      |
 | `from-checkout`     | No       | Run the checkout's test files (true/false)    | From config  |
 | `working-directory` | No       | Folder to run the CLI in, such as a subfolder | Workspace    |
-| `retries`           | No       | Number of retries if test fails               | -            |
+| `retries`           | No       | Deprecated; has no effect                     | -            |
 | `timeout`           | No       | Timeout in seconds for the test execution     | `3600`       |
 | `cli-version`       | No       | Revyl CLI version used by the action runtime  | `latest`     |
 
@@ -318,7 +318,6 @@ jobs:
   with:
     test-id: 'your-test-id'
     timeout: 3600 # 60 minutes
-    retries: 3
   env:
     REVYL_API_KEY: ${{ secrets.REVYL_API_KEY }}
 

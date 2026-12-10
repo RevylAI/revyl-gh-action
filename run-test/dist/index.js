@@ -7917,8 +7917,6 @@ async function run() {
       workflowId = workflowIdInput
     }
 
-    const retries = core.getInput('retries', { required: false }) || 1
-
     // Support both new (build-id) and deprecated (build-version-id)
     const buildId = core.getInput('build-id', { required: false })
     const buildVersionId = core.getInput('build-version-id', {
@@ -7996,13 +7994,9 @@ async function run() {
     const body = testId
       ? {
           test_id: testId,
-          retries,
           ...(resolvedBuildId && { build_version_id: resolvedBuildId })
         }
-      : {
-          workflow_id: workflowId,
-          retries
-        }
+      : { workflow_id: workflowId }
 
     const res = await client.postJson(initUrl, body)
 
