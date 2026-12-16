@@ -163,10 +163,16 @@ runs:
     - name: Download Revyl CLI
       id: download-cli
       shell: bash
+      env:
+        CLI_VERSION_INPUT: ${{ inputs.cli-version }}
       run: |
         OS="${{ steps.platform.outputs.os }}"
         ARCH="${{ steps.platform.outputs.arch }}"
-        VERSION="${{ inputs.cli-version }}"
+        VERSION="${CLI_VERSION_INPUT}"
+        if ! [[ "${VERSION}" =~ ^(latest|v?[0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+          echo "::error::The cli-version input must be latest or a version such as 0.1.234."
+          exit 1
+        fi
         DOWNLOAD_DIR="${RUNNER_TEMP}/revyl-cli"
         CLI_PATH="$(bash "${{ github.action_path }}/../scripts/download-cli.sh" \
           --os "$OS" \
@@ -186,6 +192,15 @@ runs:
         ALL_BRANCHES_INPUT: ${{ inputs.all-branches }}
         FROM_CHECKOUT_INPUT: ${{ inputs.from-checkout }}
         WORKING_DIRECTORY_INPUT: ${{ inputs.working-directory }}
+        TEST_ID_INPUT: ${{ inputs.test-id }}
+        WORKFLOW_ID_INPUT: ${{ inputs.workflow-id }}
+        WORKFLOW_ID_LEGACY_INPUT: ${{ inputs.workflow_id }}
+        BUILD_ID_INPUT: ${{ inputs.build-id }}
+        BUILD_VERSION_ID_INPUT: ${{ inputs.build-version-id }}
+        TIMEOUT_INPUT: ${{ inputs.timeout }}
+        NO_WAIT_INPUT: ${{ inputs.no-wait }}
+        BACKEND_URL_INPUT: ${{ inputs.backend-url }}
+        DASHBOARD_URL_INPUT: ${{ inputs.dashboard-url }}
       run: |
         if [ -z "${REVYL_API_KEY}" ]; then
           echo "::error::Missing REVYL_API_KEY"
@@ -212,11 +227,27 @@ runs:
           return 1
         }
 
+        set_output() {
+          printf '%s=%s\n' "$1" "$(printf '%s' "$2" | tr -d '\r\n')" >> "$GITHUB_OUTPUT"
+        }
+
         fail_before_run() {
-          echo "::error::$1"
+          local message
+          message="$(printf '%s' "$1" | tr -d '\r\n')"
+          echo "::error::${message}"
           echo "success=false" >> $GITHUB_OUTPUT
-          echo "error_message=$1" >> $GITHUB_OUTPUT
+          set_output error_message "${message}"
           exit 1
+        }
+
+        require_input_pattern() {
+          local input_name="$1"
+          local value="$2"
+          local pattern="$3"
+          local expected="$4"
+          if [ -n "${value}" ] && ! [[ "${value}" =~ ${pattern} ]]; then
+            fail_before_run "The ${input_name} input must be ${expected}."
+          fi
         }
 
         require_cli_version() {
@@ -287,11 +318,26 @@ runs:
           cd -- "${WORKING_DIRECTORY_INPUT}" 2>/dev/null || fail_before_run "The working-directory input names ${WORKING_DIRECTORY_INPUT}, which isn't a folder in the workspace."
         fi
 
+        ID_PATTERN='^[A-Za-z0-9][A-Za-z0-9._-]*$'
+        ID_EXPECTED='letters, digits, dots, dashes and underscores, not starting with a dash'
+        NAME_PATTERN='^[^-[:cntrl:]][^[:cntrl:]]*$'
+        NAME_EXPECTED='a name or ID on one line, not starting with a dash'
+        URL_PATTERN='^https?://[A-Za-z0-9.-]+(:[0-9]+)?(/[A-Za-z0-9._~/-]*)?$'
+        require_input_pattern "test-id" "${TEST_ID_INPUT}" "${NAME_PATTERN}" "${NAME_EXPECTED}"
+        require_input_pattern "workflow-id" "${WORKFLOW_ID_INPUT}" "${NAME_PATTERN}" "${NAME_EXPECTED}"
+        require_input_pattern "workflow_id" "${WORKFLOW_ID_LEGACY_INPUT}" "${NAME_PATTERN}" "${NAME_EXPECTED}"
+        require_input_pattern "build-id" "${BUILD_ID_INPUT}" "${ID_PATTERN}" "${ID_EXPECTED}"
+        require_input_pattern "build-version-id" "${BUILD_VERSION_ID_INPUT}" "${ID_PATTERN}" "${ID_EXPECTED}"
+        require_input_pattern "timeout" "${TIMEOUT_INPUT}" '^[0-9]+$' "a whole number of seconds"
+        require_input_pattern "no-wait" "${NO_WAIT_INPUT}" '^(true|false)$' "true or false"
+        require_input_pattern "backend-url" "${BACKEND_URL_INPUT}" "${URL_PATTERN}" "an http(s) URL"
+        require_input_pattern "dashboard-url" "${DASHBOARD_URL_INPUT}" "${URL_PATTERN}" "an http(s) URL"
+
         # Support both new (build-id) and deprecated (build-version-id)
-        BUILD_ID="${{ inputs.build-id }}"
+        BUILD_ID="${BUILD_ID_INPUT}"
         BUILD_ID_INPUT_NAME="build-id"
         if [ -z "${BUILD_ID}" ]; then
-          BUILD_ID="${{ inputs.build-version-id }}"
+          BUILD_ID="${BUILD_VERSION_ID_INPUT}"
           BUILD_ID_INPUT_NAME="build-version-id"
         fi
 
@@ -314,8 +360,6 @@ runs:
           require_cli_version "The run_test_definitions_from_git key in ${CHECKOUT_CONFIG_PATH}" "${MIN_RUN_TEST_DEFINITIONS_FROM_GIT_CLI_VERSION}" "Set cli-version to ${MIN_RUN_TEST_DEFINITIONS_FROM_GIT_CLI_VERSION} or newer, or remove the key."
         fi
 
-        WORKFLOW_ID_INPUT="${{ inputs.workflow-id }}"
-        WORKFLOW_ID_LEGACY_INPUT="${{ inputs.workflow_id }}"
         RESOLVED_WORKFLOW_ID="${WORKFLOW_ID_INPUT}"
         if [ -z "${RESOLVED_WORKFLOW_ID}" ] && [ -n "${WORKFLOW_ID_LEGACY_INPUT}" ]; then
           RESOLVED_WORKFLOW_ID="${WORKFLOW_ID_LEGACY_INPUT}"
@@ -326,9 +370,9 @@ runs:
         fi
 
         # Determine command type
-        if [ -n "${{ inputs.test-id }}" ]; then
+        if [ -n "${TEST_ID_INPUT}" ]; then
           RESOURCE="test"
-          TARGET_ID="${{ inputs.test-id }}"
+          TARGET_ID="${TEST_ID_INPUT}"
           TYPE="test"
         elif [ -n "${RESOLVED_WORKFLOW_ID}" ]; then
           RESOURCE="workflow"
@@ -340,10 +384,10 @@ runs:
         fi
 
         # Build arguments
-        ARGS=""
+        ARGS=()
 
         if [ "$TYPE" = "test" ] && [ -n "${BUILD_ID}" ]; then
-          ARGS="${ARGS} --build-id ${BUILD_ID}"
+          ARGS+=(--build-id "${BUILD_ID}")
         fi
 
         BRANCH_ARGS=()
@@ -354,40 +398,40 @@ runs:
           BRANCH_ARGS+=("--all-branches")
         fi
 
-        if [ "${{ inputs.timeout }}" != "3600" ]; then
-          ARGS="${ARGS} --timeout ${{ inputs.timeout }}"
+        if [ -n "${TIMEOUT_INPUT}" ] && [ "${TIMEOUT_INPUT}" != "3600" ]; then
+          ARGS+=(--timeout "${TIMEOUT_INPUT}")
         fi
 
-        if [ "${{ inputs.no-wait }}" = "true" ]; then
-          ARGS="${ARGS} --no-wait"
+        if [ "${NO_WAIT_INPUT}" = "true" ]; then
+          ARGS+=(--no-wait)
         fi
 
         if [ -n "${FROM_CHECKOUT_INPUT}" ]; then
-          ARGS="${ARGS} --from-checkout=${FROM_CHECKOUT_INPUT}"
+          ARGS+=("--from-checkout=${FROM_CHECKOUT_INPUT}")
         fi
 
         # Apply explicit endpoint overrides when provided.
-        BACKEND_URL="${{ inputs.backend-url }}"
+        BACKEND_URL="${BACKEND_URL_INPUT}"
         DEFAULT_BACKEND_URL="https://backend.revyl.ai"
         if [ -n "${BACKEND_URL}" ] && [ "${BACKEND_URL}" != "${DEFAULT_BACKEND_URL}" ]; then
           export REVYL_BACKEND_URL="${BACKEND_URL}"
           echo "Using backend override: ${BACKEND_URL}"
         fi
-        DASHBOARD_URL="${{ inputs.dashboard-url }}"
+        DASHBOARD_URL="${DASHBOARD_URL_INPUT}"
         DEFAULT_DASHBOARD_URL="https://app.revyl.ai"
         if [ -n "${DASHBOARD_URL}" ] && [ "${DASHBOARD_URL}" != "${DEFAULT_DASHBOARD_URL}" ]; then
           export REVYL_APP_URL="${DASHBOARD_URL}"
         fi
 
         # Add JSON output for parsing
-        ARGS="${ARGS} --json --github-actions --open=false"
+        ARGS+=(--json --github-actions --open=false)
 
-        echo "Running: ${REVYL_CLI_PATH} ${RESOURCE} run ${TARGET_ID} ${ARGS} ${BRANCH_ARGS[*]}"
+        echo "Running: ${REVYL_CLI_PATH} ${RESOURCE} run ${TARGET_ID} ${ARGS[*]} ${BRANCH_ARGS[*]}"
 
         TMP_OUTPUT="$(mktemp)"
         # Run and capture output
         set +e
-        "${REVYL_CLI_PATH}" "${RESOURCE}" run "${TARGET_ID}" ${ARGS} "${BRANCH_ARGS[@]}" 2>&1 | tee "${TMP_OUTPUT}"
+        "${REVYL_CLI_PATH}" "${RESOURCE}" run "${TARGET_ID}" "${ARGS[@]}" "${BRANCH_ARGS[@]}" 2>&1 | tee "${TMP_OUTPUT}"
         EXIT_CODE=${PIPESTATUS[0]}
         set -e
         OUTPUT="$(cat "${TMP_OUTPUT}")"
@@ -447,16 +491,16 @@ runs:
           TASK_ID="$(extract_string execution_id)"
         fi
         if [ -n "${TASK_ID}" ]; then
-          echo "task_id=${TASK_ID}" >> $GITHUB_OUTPUT
+          set_output task_id "${TASK_ID}"
           
           # Generate report link
           REPORT_LINK="$(extract_string report_link)"
           if [ -z "${REPORT_LINK}" ] && [ "$TYPE" = "test" ]; then
-            REPORT_LINK="${{ inputs.dashboard-url }}/tests/report?taskId=${TASK_ID}"
+            REPORT_LINK="${DASHBOARD_URL_INPUT}/tests/report?taskId=${TASK_ID}"
           elif [ -z "${REPORT_LINK}" ]; then
-            REPORT_LINK="${{ inputs.dashboard-url }}/workflows/report?taskId=${TASK_ID}"
+            REPORT_LINK="${DASHBOARD_URL_INPUT}/workflows/report?taskId=${TASK_ID}"
           fi
-          echo "report_link=${REPORT_LINK}" >> $GITHUB_OUTPUT
+          set_output report_link "${REPORT_LINK}"
         fi
 
         STATUS="$(extract_string status)"
@@ -476,7 +520,7 @@ runs:
           ERROR="$(extract_string message)"
         fi
         if [ -n "${ERROR}" ]; then
-          echo "error_message=${ERROR}" >> $GITHUB_OUTPUT
+          set_output error_message "${ERROR}"
         fi
 
         # Parse workflow-specific outputs
@@ -516,13 +560,13 @@ runs:
 
         PLATFORM="$(extract_string platform)"
         if [ -n "${PLATFORM}" ]; then
-          echo "platform=${PLATFORM}" >> $GITHUB_OUTPUT
+          set_output platform "${PLATFORM}"
         fi
 
         # Parse duration
         DURATION="$(extract_string duration)"
         if [ -n "${DURATION}" ]; then
-          echo "execution_time=${DURATION}" >> $GITHUB_OUTPUT
+          set_output execution_time "${DURATION}"
         fi
 
         BUILD_LABEL=""
@@ -541,7 +585,7 @@ runs:
           fi
         fi
 
-        REQUESTED_NO_WAIT="${{ inputs.no-wait }}"
+        REQUESTED_NO_WAIT="${NO_WAIT_INPUT}"
         if [ -z "${STATUS}" ]; then
           if [ "${REQUESTED_NO_WAIT}" = "true" ] && [ "${SUCCESS_VALUE}" = "true" ]; then
             STATUS="queued"

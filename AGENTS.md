@@ -21,8 +21,10 @@ The rules below are binding for this directory and every subdirectory beneath it
 ### Action Contracts
 
 - **[STRICT]** Action contract changes must update source, metadata, tests, and docs/examples. The owning sync workflow builds the distribution bundles and commits them to the standalone action repository; do not hand-edit generated bundles.
+- **[STRICT]** The sync to the standalone repository and its release tags run only on pushes to `main` (the production promotion) or a dispatch on `main`; merging to `staging` publishes nothing. Bumping `VERSION` cuts `vX.Y.Z` and moves `vX` when that change reaches `main`.
 - **[STRICT]** Preserve deprecated aliases and output fields until intentionally removed with a migration plan.
 - **[GUIDELINE]** Keep execution CLI-first and preserve output parsing tests for action entrypoints.
+- **[STRICT]** The standalone repository's root `action.yml` is its GitHub Marketplace listing and is generated from `run-test/action.yml` by `scripts/build-marketplace-action.sh` during sync. Don't add a root `action.yml` here, and keep its `name` stable, since Marketplace ties the listing to that name.
 
 ### Validation
 

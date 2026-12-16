@@ -3,27 +3,71 @@
 <div align="center">
   <img src="revyl-block-graphic.png" alt="Revyl Logo" width="400">
   <br><br>
-  <p><strong>Revyl's CI/CD integration for mobile testing automation</strong></p>
+  <p><strong>Run Revyl end-to-end tests from CI</strong></p>
 </div>
 
 ---
 
-Powerful GitHub Actions for seamless CI/CD integration with the Revyl mobile
-testing platform. Build, upload, and test your mobile apps with real-time
-monitoring and comprehensive reporting.
+GitHub Actions for Revyl: run end-to-end tests and workflows from CI on cloud
+iOS and Android devices and web browsers, and upload mobile builds to test, with
+real-time monitoring and reports.
+
+To run a whole job on a Revyl-hosted macOS machine instead, see
+[Revyl computer CI](https://docs.revyl.com/integrations/github-actions-macos)
+(`runs-on: revyl-macos`), a separate product.
 
 ## Quick Start
 
-1. **Get your API key** from the
-   [Revyl settings page](https://auth.revyl.ai/account/api_keys)
-2. **Add it as a secret** named `REVYL_API_KEY` in your GitHub repository
-3. **Copy a workflow** from our [examples folder](./examples/) that matches your
-   framework
-4. **Update the configuration** (app ID, test ID, file paths)
-5. **Push and watch it work!** 🚀
+This repository's root action, listed on GitHub Marketplace as **Revyl AI**,
+runs one Revyl test or workflow and waits for the result.
 
-**🎯 New to Revyl Actions?** Start with our
-[complete examples](./examples/README.md) - they include everything you need.
+1. **Sign up** at [app.revyl.ai](https://app.revyl.ai) and create a test or
+   workflow. Copy its ID.
+2. **Add your API key** from the
+   [API keys page](https://auth.revyl.ai/account/api_keys) as a repository
+   secret named `REVYL_API_KEY`.
+3. **Add a workflow** such as `.github/workflows/revyl.yml`:
+
+   ```yaml
+   name: Revyl
+   on: pull_request
+
+   jobs:
+     test:
+       runs-on: ubuntu-latest
+       steps:
+         - uses: RevylAI/revyl-gh-action@v2
+           with:
+             test-id: 'your-test-id' # or workflow-id: 'your-workflow-id'
+           env:
+             REVYL_API_KEY: ${{ secrets.REVYL_API_KEY }}
+   ```
+
+4. **Optional: test each PR's own build.** Build your app, upload it with
+   `upload-build`, and pass its `build-id` to the test:
+
+   ```yaml
+   - uses: actions/checkout@v4
+   # Build your app here
+   - id: upload
+     uses: RevylAI/revyl-gh-action/upload-build@v2
+     with:
+       app-id: 'your-app-id'
+       version: ${{ github.event.pull_request.head.sha }}
+       file-path: path/to/app.apk
+     env:
+       REVYL_API_KEY: ${{ secrets.REVYL_API_KEY }}
+   - uses: RevylAI/revyl-gh-action@v2
+     with:
+       test-id: 'your-test-id'
+       build-id: ${{ steps.upload.outputs.build-id }}
+     env:
+       REVYL_API_KEY: ${{ secrets.REVYL_API_KEY }}
+   ```
+
+The root action takes the same inputs and sets the same outputs as
+[`run-test`](#run-test-action-run-test). Full pipelines for each framework are
+in [examples](./examples/README.md).
 
 ## Upload via curl
 

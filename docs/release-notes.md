@@ -1,6 +1,30 @@
 # Release Notes
 
-## Unreleased
+## v2.5.0 - Root action for GitHub Marketplace
+
+### Changes
+
+- The repository root now has an `action.yml`, listed on GitHub Marketplace as
+  **Revyl AI**. `uses: RevylAI/revyl-gh-action@v2` runs a test or workflow with
+  the same inputs and outputs as `run-test`. The sync workflow generates it from
+  `run-test/action.yml`; the `run-test`, `run-workflow` and `upload-build` paths
+  keep working.
+
+### Security
+
+- `run-test` and `run-workflow` no longer expand inputs into their shell
+  scripts. Before, an input built from untrusted text, such as a PR title mapped
+  into `test-id`, could run commands in the step that holds `REVYL_API_KEY`.
+  Inputs now reach the step as environment variables, and the CLI arguments are
+  built as arrays. The step fails before the run when `test-id`, `workflow-id`
+  or `workflow_id` holds a line break or starts with `-` (names with spaces
+  still work), when `build-id` or `build-version-id` has characters other than
+  letters, digits, `.`, `_` and `-`, when `timeout` isn't a whole number, when
+  `no-wait` isn't `true` or `false`, when a URL input isn't an http(s) URL, or
+  when `cli-version` isn't `latest` or a version.
+- `run-test` and `run-workflow` strip line breaks from the error message, task
+  ID, report link, platform, duration and status they write as step outputs, so
+  a value with a line break can't add a forged output such as `success=true`.
 
 ### Deprecations
 
