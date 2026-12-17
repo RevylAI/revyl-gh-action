@@ -1,5 +1,17 @@
 # Release Notes
 
+## v2.6.0 - PR screenshots with no test to set up
+
+### Changes
+
+- New `pr-screenshots` action: `uses: RevylAI/revyl-gh-action/pr-screenshots@v2`
+  takes the PR's Android `.apk` or iOS simulator build, opens it on a Revyl
+  cloud device, follows optional plain-English `steps` and `deep-links`, and
+  posts the screenshots and a session replay link as one PR comment that each
+  run updates. It creates the Revyl app on the first run, so it needs no test,
+  workflow or app ID, only `REVYL_API_KEY`. It stops the device when it ends,
+  including on failure or cancellation. See `pr-screenshots/README.md`.
+
 ## v2.5.0 - Root action for GitHub Marketplace
 
 ### Changes

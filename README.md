@@ -12,6 +12,22 @@ GitHub Actions for Revyl: run end-to-end tests and workflows from CI on cloud
 iOS and Android devices and web browsers, and upload mobile builds to test, with
 real-time monitoring and reports.
 
+**Screenshots of every PR, no test to write:**
+[`pr-screenshots`](./pr-screenshots/README.md) opens the PR's `.apk` or iOS
+simulator `.app` on a cloud Android emulator or iOS simulator, follows optional
+plain-English steps and deep links, and posts the screenshots and a session
+replay link as a PR comment. It needs only `REVYL_API_KEY`:
+
+```yaml
+- uses: RevylAI/revyl-gh-action/pr-screenshots@v2
+  with:
+    app-path: app/build/outputs/apk/release/app-release.apk
+    steps: |
+      Tap Sign in
+  env:
+    REVYL_API_KEY: ${{ secrets.REVYL_API_KEY }}
+```
+
 To run a whole job on a Revyl-hosted macOS machine instead, see
 [Revyl computer CI](https://docs.revyl.com/integrations/github-actions-macos)
 (`runs-on: revyl-macos`), a separate product.
@@ -126,6 +142,15 @@ node scripts/upload-local-build.js --app-id <id> --file <path> --version <ver>
 The scripts upload to the app's default branch.
 
 ## Available Actions
+
+### PR Screenshots Action (`pr-screenshots`)
+
+Boot a pull request's build on a Revyl cloud device and post screenshots as a PR
+comment, with no Revyl test, workflow or app to create first. Takes an Android
+`.apk` or an iOS simulator `.app`, `.zip` or `.tar.gz`, optional plain-English
+`steps` and `deep-links`, and posts one comment per platform that each run
+updates. See the [pr-screenshots README](./pr-screenshots/README.md) and the
+[example workflow](./examples/pr-screenshots.yml).
 
 ### Run Test Action (`run-test`)
 
@@ -491,6 +516,7 @@ For comprehensive documentation including framework-specific build guides:
 - **[Build branches](https://docs.revyl.com/builds/branches)**
 - **[Framework build guides](https://docs.revyl.com/builds/frameworks)** - React
   Native, Expo, Flutter, etc.
+- [PR Screenshots Action README](./pr-screenshots/README.md)
 - [Run Test Action README](./run-test/README.md)
 - [Run Workflow Action README](./run-workflow/README.md)
 - [Upload Build Action README](./upload-build/README.md)

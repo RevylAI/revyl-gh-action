@@ -8,7 +8,7 @@
 
 # `revyl-gh-action/` Guide For AI Contributors
 
-`revyl-gh-action/` owns GitHub Actions for running Revyl tests/workflows and uploading builds.
+`revyl-gh-action/` owns GitHub Actions for running Revyl tests/workflows, uploading builds, and posting PR screenshots from a build.
 
 ---
 

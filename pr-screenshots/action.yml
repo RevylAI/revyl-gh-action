@@ -1,0 +1,125 @@
+name: 'Revyl PR Screenshots'
+description:
+  "Boot a pull request's iOS simulator build or Android APK on a Revyl cloud
+  device, follow plain-English steps or deep links, and post screenshots and a
+  session replay link as a PR comment. No Revyl test to set up first."
+author: 'Revyl'
+
+inputs:
+  app-path:
+    description:
+      'Path to the build the PR produced: an Android .apk, or an iOS simulator
+      .app folder, .app.zip, .zip or .tar.gz (EAS simulator builds). A glob such
+      as android/app/build/outputs/apk/**/*.apk picks the first match.'
+    required: true
+  steps:
+    description:
+      'Optional plain-English steps, one per line, such as "Tap Sign in" or
+      "Open the first product". Revyl follows each step on the device and takes
+      a screenshot after it. Steps stop at the first one that fails.'
+    required: false
+  deep-links:
+    description:
+      'Optional URLs or deep links, one per line, such as myapp://settings. Each
+      one is opened on the device after the steps and screenshotted.'
+    required: false
+  platform:
+    description:
+      'ios or android. Omit to infer it from app-path: .apk is Android,
+      everything else is iOS.'
+    required: false
+  app-name:
+    description:
+      'Name of the Revyl app that stores these builds. It is created on the
+      first run. Default: the repository name and the platform, such as "my-repo
+      iOS".'
+    required: false
+  app-id:
+    description: 'ID of an existing Revyl app to upload to instead of app-name.'
+    required: false
+  device-model:
+    description: 'Device model, such as "iPhone 16" or "Pixel 8". Optional.'
+    required: false
+  os-version:
+    description: 'OS version, such as "iOS 18.5". Optional.'
+    required: false
+  launch-wait:
+    description:
+      'Seconds to wait after the app opens before the first screenshot.'
+    required: false
+    default: '5'
+  comment:
+    description:
+      'Post or update one PR comment with the screenshots (true or false). Needs
+      permissions: pull-requests: write.'
+    required: false
+    default: 'true'
+  comment-key:
+    description:
+      'Keeps one comment per key and platform on the PR. Set it when two jobs
+      screenshot the same platform.'
+    required: false
+    default: 'default'
+  pr-number:
+    description:
+      'PR to comment on. Default: the PR that triggered the run. Set it for
+      workflow_dispatch runs.'
+    required: false
+  public-links:
+    description:
+      'true publishes the screenshots and the session replay at unguessable
+      links anyone with the link can open, so they render in the PR comment.
+      false keeps them private to your Revyl organization; the comment then
+      links the replay only, and the screenshots stay in screenshots-dir.'
+    required: false
+    default: 'true'
+  fail-on-error:
+    description:
+      'Fail the job when a step fails or a deep link does not open (true or
+      false). The comment is posted either way.'
+    required: false
+    default: 'true'
+  idle-timeout:
+    description:
+      'Seconds of inactivity before Revyl ends the device session if the job
+      dies before it stops the device.'
+    required: false
+    default: '300'
+  api-key:
+    description:
+      'Revyl API key. Default: the REVYL_API_KEY environment variable.'
+    required: false
+  github-token:
+    description: 'Token used to post the PR comment.'
+    required: false
+    default: ${{ github.token }}
+  backend-url:
+    description: 'Override the Revyl backend base URL.'
+    required: false
+  cli-version:
+    description: 'Revyl CLI version to use (default: latest).'
+    required: false
+    default: 'latest'
+
+outputs:
+  success:
+    description: 'true when the app opened and every step and deep link worked.'
+  session-id:
+    description: 'Revyl device session ID.'
+  report-url:
+    description: 'Session replay: video, steps and screenshots.'
+  build-id:
+    description: 'Revyl build ID of the uploaded artifact.'
+  app-id:
+    description: 'Revyl app ID the build was uploaded to.'
+  comment-url:
+    description: 'URL of the PR comment, when one was posted.'
+  screenshots:
+    description:
+      'JSON array of {label, kind, status, path, url} for each screenshot.'
+  screenshots-dir:
+    description: 'Folder holding the screenshot PNG files.'
+
+runs:
+  using: node24
+  main: src/main.mjs
