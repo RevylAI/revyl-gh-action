@@ -28,6 +28,12 @@ replay link as a PR comment. It needs only `REVYL_API_KEY`:
     REVYL_API_KEY: ${{ secrets.REVYL_API_KEY }}
 ```
 
+**Screenshots of whatever screens a PR changed:** [`proof`](./proof/README.md)
+hands Revyl's proof agent the PR's build, description and diff. The agent finds
+the changed screens, exercises them on a cloud device, and the action posts its
+verdict and captioned screenshots as a PR comment. It's for repositories without
+the Revyl GitHub App, which already does this on every PR.
+
 To run a whole job on a Revyl-hosted macOS machine instead, see
 [Revyl computer CI](https://docs.revyl.com/integrations/github-actions-macos)
 (`runs-on: revyl-macos`), a separate product.
@@ -143,13 +149,24 @@ The scripts upload to the app's default branch.
 
 ## Available Actions
 
+### Proof Action (`proof`)
+
+Screenshots of whatever screens a pull request changed, for repositories without
+the Revyl GitHub App. Runs Revyl's proof agent on the PR's build with its
+description and diff, and posts the verdict, captioned screenshots of the
+changed screens and the session recording as one PR comment that each run
+updates. See the [proof README](./proof/README.md) and the
+[example workflow](./examples/proof.yml).
+
 ### PR Screenshots Action (`pr-screenshots`)
 
 Boot a pull request's build on a Revyl cloud device and post screenshots as a PR
 comment, with no Revyl test, workflow or app to create first. Takes an Android
 `.apk` or an iOS simulator `.app`, `.zip` or `.tar.gz`, optional plain-English
 `steps` and `deep-links`, and posts one comment per platform that each run
-updates. See the [pr-screenshots README](./pr-screenshots/README.md) and the
+updates. For example, screenshot the paywall on every PR that changes paywall
+code ([example](./examples/pr-screenshots-paywall.yml)). See the
+[pr-screenshots README](./pr-screenshots/README.md) and the
 [example workflow](./examples/pr-screenshots.yml).
 
 ### Run Test Action (`run-test`)

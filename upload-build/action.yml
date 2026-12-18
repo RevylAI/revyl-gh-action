@@ -1,5 +1,7 @@
 name: 'Upload Build to Revyl'
-description: 'Upload a build artifact or Expo URL to Revyl'
+description:
+  'Upload a build artifact or Expo URL to Revyl, such as each PR build for
+  run-test or proof, or a nightly build for saved tests'
 author: 'Revyl'
 
 # Define your inputs here.

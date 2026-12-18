@@ -1,5 +1,7 @@
 name: 'Run Revyl Workflow'
-description: 'Run a Revyl workflow by workflow id with real-time monitoring'
+description:
+  'Run a Revyl workflow by workflow id with real-time monitoring, such as a
+  nightly regression run or a release-candidate gate'
 author: 'Revyl'
 
 inputs:

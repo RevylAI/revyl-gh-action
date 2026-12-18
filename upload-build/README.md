@@ -3,6 +3,16 @@
 This GitHub Action uploads build artifacts to Revyl. It supports both direct
 file uploads and Expo URL ingestion.
 
+## Use it for
+
+- **Testing each PR's own build:** upload it here and pass the `build-id` output
+  to `run-test` or `proof`.
+- **Proof of changes from your own CI:** with the Revyl GitHub App and
+  `pr_review.build.kind: ci_upload_to_revyl`, uploading the PR's build is what
+  starts Revyl's proof on that PR.
+- **Keeping a branch's build current:** upload nightly or release builds to a
+  Revyl branch such as `staging`, so saved tests and teammates' sessions use it.
+
 ## Features
 
 - Upload build artifacts (APK, ZIP, .app files) directly from CI/CD

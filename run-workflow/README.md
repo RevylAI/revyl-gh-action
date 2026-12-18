@@ -3,6 +3,15 @@
 A dedicated CLI-first entrypoint for executing a Revyl workflow by
 `workflow-id`, with real-time monitoring and workflow-focused outputs.
 
+## Use it for
+
+- **A nightly regression run:** on `schedule`, run the workflow that covers your
+  core flows on iOS and Android, and read the report in the morning.
+- **A release gate:** run the full workflow against the release candidate before
+  you submit it to the App Store or Google Play.
+- **Pull requests labelled for end-to-end testing:** run the workflow only when
+  a PR carries a label such as `run-e2e`.
+
 ## Usage
 
 ```yaml

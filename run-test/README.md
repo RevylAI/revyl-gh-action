@@ -3,6 +3,15 @@
 A GitHub Action for running Revyl tests with real-time monitoring and report
 generation.
 
+## Use it for
+
+- **A smoke test on every PR's own build:** upload the build with `upload-build`
+  and pass its `build-id`, so a sign-in or checkout test gates the merge.
+- **A check after each staging deploy:** run the tests that cover a backend
+  change against the current app build before you promote.
+- **A test on demand** from `workflow_dispatch`, such as re-running one failing
+  test on a given build while you debug it.
+
 ## Features
 
 - **CLI-first execution** using `revyl-cli`

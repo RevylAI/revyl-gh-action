@@ -1,0 +1,52 @@
+# Screenshots of the paywall on every pull request that changes paywall code.
+# The paths filter runs the workflow only for those PRs, and the steps open the
+# paywall from launch, so reviewers see the paywall screens the PR changed.
+# Copy to .github/workflows/paywall-screenshots.yml and change the paths, build,
+# steps and deep link for your app.
+#
+# The device starts on a fresh install: signed out and with no purchases, so a
+# paywall that only shows after sign-in or onboarding needs steps for those
+# first. Prices load from your store setup and may show your app's fallback
+# prices on the device.
+#
+# Needs one repository secret, REVYL_API_KEY. A person on your team creates it
+# at https://auth.revyl.ai/account/api_keys after signing in to Revyl.
+name: Paywall screenshots
+
+on:
+  pull_request:
+    paths:
+      - 'ios/MyApp/Paywall/**'
+      - 'ios/MyApp/Purchases/**'
+
+concurrency:
+  group: paywall-screenshots-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build for the iOS simulator
+        run: |
+          xcodebuild -scheme MyApp -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - uses: RevylAI/revyl-gh-action/pr-screenshots@v2
+        with:
+          app-path: build/Build/Products/Debug-iphonesimulator/MyApp.app
+          comment-key: paywall
+          steps: |
+            Tap Unlock Pro on the home screen
+            Select the Monthly plan
+            Select the Lifetime plan
+          # Or open the paywall directly when the app has a deep link to it:
+          # deep-links: |
+          #   myapp://paywall
+        env:
+          REVYL_API_KEY: ${{ secrets.REVYL_API_KEY }}

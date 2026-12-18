@@ -2,7 +2,8 @@ name: 'Revyl PR Screenshots'
 description:
   "Boot a pull request's iOS simulator build or Android APK on a Revyl cloud
   device, follow plain-English steps or deep links, and post screenshots and a
-  session replay link as a PR comment. No Revyl test to set up first."
+  session replay link as a PR comment. No Revyl test to set up first. For
+  example, screenshot the paywall on every PR that changes paywall code."
 author: 'Revyl'
 
 inputs:

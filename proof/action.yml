@@ -1,0 +1,118 @@
+name: 'Revyl Proof of Changes'
+description:
+  "Screenshots of whatever screens a pull request changed, for repositories
+  without the Revyl GitHub App: Revyl's proof agent reads the PR description and
+  diff, exercises the change on the PR build on a cloud device, and posts its
+  verdict, captioned screenshots and replay as one PR comment."
+author: 'Revyl'
+
+inputs:
+  build-id:
+    description:
+      'Revyl build to prove, such as the build-id output of upload-build. Set
+      this or app-path.'
+    required: false
+  app-path:
+    description:
+      'Build file to upload and prove instead of build-id: an Android .apk, or
+      an iOS simulator .app folder, .app.zip, .zip or .tar.gz. A glob picks the
+      first match.'
+    required: false
+  platform:
+    description:
+      'ios or android, for app-path. Omit to infer it: .apk is Android,
+      everything else is iOS.'
+    required: false
+  app-name:
+    description:
+      'With app-path, the Revyl app that stores the builds, created on the first
+      run. Default: the repository name and the platform.'
+    required: false
+  app-id:
+    description: 'With app-path, an existing Revyl app ID to upload to.'
+    required: false
+  instructions:
+    description:
+      'Optional guidance added to the prompt under "How to reach the change",
+      such as how to get past sign-in with a test account or deep link. It
+      reaches the proof agent as plain text, so never put a secret in it. At
+      most 4000 characters.'
+    required: false
+  timeout-minutes:
+    description:
+      'Minutes to wait for the proof. When they pass, the comment links the
+      proof, which keeps running in Revyl.'
+    required: false
+    default: '90'
+  comment:
+    description:
+      'Post or update one PR comment with the proof (true or false). The
+      write-up also goes to the job summary.'
+    required: false
+    default: 'true'
+  comment-key:
+    description:
+      'Keeps one comment per key. Default: the platform when known, else
+      default. Set it when two jobs prove builds on the same PR.'
+    required: false
+  skip-if-app-proof:
+    description:
+      'Skip, with a notice, when the Revyl GitHub App already put its Proof of
+      changes report on this PR (true or false).'
+    required: false
+    default: 'true'
+  pr-number:
+    description:
+      'PR to prove and comment on. Default: the PR that triggered the run. Set
+      it for workflow_dispatch runs.'
+    required: false
+  fail-on-error:
+    description:
+      'Fail the job when the proof finds the change broken, or ends without a
+      write-up (true or false). An inconclusive proof only warns.'
+    required: false
+    default: 'true'
+  api-key:
+    description:
+      'Revyl API key, Member role or higher. Default: the REVYL_API_KEY
+      environment variable.'
+    required: false
+  github-token:
+    description: 'Token used to read the PR diff and post the comment.'
+    required: false
+    default: ${{ github.token }}
+  backend-url:
+    description: 'Override the Revyl backend base URL.'
+    required: false
+  cli-version:
+    description: 'Revyl CLI version to use (default: latest).'
+    required: false
+    default: 'latest'
+
+outputs:
+  verdict:
+    description:
+      'passed, failed or inconclusive. Empty when the proof ended without a
+      write-up.'
+  verdict-reason:
+    description: 'Why the proof failed or was inconclusive.'
+  verification-score:
+    description: 'How much of the change the proof exercised, 1 to 5.'
+  run-id:
+    description: 'Revyl agent run ID of the proof.'
+  run-url:
+    description: 'The proof run in Revyl.'
+  build-id:
+    description: 'Revyl build ID that was proven.'
+  app-id:
+    description: 'Revyl app ID, when the action uploaded the build.'
+  comment-url:
+    description: 'URL of the PR comment, when one was posted.'
+  skipped:
+    description:
+      'true when the action skipped: a fork PR without the secret, or the Revyl
+      GitHub App already proves this PR.'
+
+runs:
+  using: node24
+  main: src/main.mjs

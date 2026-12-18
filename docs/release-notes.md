@@ -1,5 +1,20 @@
 # Release Notes
 
+## v2.7.0 - Proof of changes from GitHub Actions
+
+### Changes
+
+- New `proof` action: `uses: RevylAI/revyl-gh-action/proof@v2` runs Revyl's
+  proof agent on the PR's build with the PR's description and diff, and posts
+  the agent's verdict, captioned screenshots of the screens the PR changed and
+  the session recording as one PR comment that each run updates. It takes a
+  `build-id` (such as `upload-build`'s output) or an `app-path` to upload, an
+  optional `instructions` prompt section for screens behind sign-in, and skips
+  when the Revyl GitHub App already proves the PR. See `proof/README.md`.
+- Each action's README now opens with a few suggested uses, and
+  `examples/pr-screenshots-paywall.yml` screenshots a paywall on every PR that
+  changes paywall code.
+
 ## v2.6.0 - PR screenshots with no test to set up
 
 ### Changes

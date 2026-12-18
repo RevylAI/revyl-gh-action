@@ -1,5 +1,5 @@
 name: 'Run Revyl Test'
-description: 'Run a Revyl test or workflow with real-time monitoring'
+description: 'Run a Revyl test or workflow, such as a smoke test on each PR'
 author: 'Revyl'
 
 inputs:

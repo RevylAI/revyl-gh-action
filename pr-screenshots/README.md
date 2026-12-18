@@ -16,6 +16,22 @@ timeline). Each run updates the same comment.
 - One secret, `REVYL_API_KEY`.
 - Reviewers open the screenshots and replay without a Revyl account.
 
+## Use it for
+
+- **The same screens on every PR that touches them.** Limit the workflow with
+  `on: pull_request: paths:` to your paywall code, and give it the steps or deep
+  links that open the paywall, so every paywall PR shows the paywall screens.
+  Copy
+  [examples/pr-screenshots-paywall.yml](../examples/pr-screenshots-paywall.yml).
+- **Onboarding or sign-up screens on every PR,** to catch copy and layout
+  regressions in the first screens new users see, on iOS and Android.
+- **A screen you reach by deep link,** such as `myapp://settings`, screenshotted
+  on each build without writing a test.
+
+For screenshots of whatever screens a PR changed, without listing steps, use
+[`proof`](../proof/README.md): Revyl's proof agent reads the PR's diff and picks
+the screens itself.
+
 ## Setup
 
 1. **A person creates the API key.** Someone on your team signs in or signs up
