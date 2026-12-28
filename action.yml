@@ -1,6 +1,6 @@
 # Generated from run-test/action.yml by scripts/build-marketplace-action.sh.
-name: 'Revyl AI'
-description: 'Run Revyl end-to-end tests and workflows from CI on cloud iOS and Android devices and web browsers.'
+name: 'Revyl CI'
+description: 'Post proof and screenshots of your iOS or Android app on pull requests, upload builds, and run tests and workflows.'
 author: 'Revyl'
 
 inputs:

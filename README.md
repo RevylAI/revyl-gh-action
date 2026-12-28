@@ -1,22 +1,20 @@
-# Revyl GitHub Actions
+<img src="revyl-banner.png" alt="Revyl">
 
-<div align="center">
-  <img src="revyl-block-graphic.png" alt="Revyl Logo" width="400">
-  <br><br>
-  <p><strong>Run Revyl end-to-end tests from CI</strong></p>
-</div>
+# Revyl for GitHub Actions
 
----
+Post proof and screenshots of your iOS or Android app on pull requests, upload
+builds, and run tests and workflows.
 
-GitHub Actions for Revyl: run end-to-end tests and workflows from CI on cloud
-iOS and Android devices and web browsers, and upload mobile builds to test, with
-real-time monitoring and reports.
+| Action                                             | What it does                                                                                                                                                                    |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`proof`](./proof/README.md)                       | Finds the screens a PR changed, checks them on a cloud device, and posts a verdict with captioned screenshots. Skip it if you use the Revyl GitHub App, which already does this |
+| [`pr-screenshots`](./pr-screenshots/README.md)     | Opens the PR's build on a cloud device, follows optional plain-English steps and deep links, and posts screenshots with a session replay. No test to write                      |
+| Root action, or [`run-test`](./run-test/README.md) | Runs a Revyl test or workflow on iOS, Android or web and waits for the result                                                                                                   |
+| [`upload-build`](./upload-build/README.md)         | Uploads an Android or iOS build to Revyl                                                                                                                                        |
+| [`run-workflow`](./run-workflow/README.md)         | Runs a Revyl workflow and reports how many of its tests passed and failed                                                                                                       |
 
-**Screenshots of every PR, no test to write:**
-[`pr-screenshots`](./pr-screenshots/README.md) opens the PR's `.apk` or iOS
-simulator `.app` on a cloud Android emulator or iOS simulator, follows optional
-plain-English steps and deep links, and posts the screenshots and a session
-replay link as a PR comment. It needs only `REVYL_API_KEY`:
+To get screenshots on every PR, add `pr-screenshots` after your build step
+([full workflow](./examples/pr-screenshots.yml)):
 
 ```yaml
 - uses: RevylAI/revyl-gh-action/pr-screenshots@v2
@@ -28,20 +26,14 @@ replay link as a PR comment. It needs only `REVYL_API_KEY`:
     REVYL_API_KEY: ${{ secrets.REVYL_API_KEY }}
 ```
 
-**Screenshots of whatever screens a PR changed:** [`proof`](./proof/README.md)
-hands Revyl's proof agent the PR's build, description and diff. The agent finds
-the changed screens, exercises them on a cloud device, and the action posts its
-verdict and captioned screenshots as a PR comment. It's for repositories without
-the Revyl GitHub App, which already does this on every PR.
-
 To run a whole job on a Revyl-hosted macOS machine instead, see
 [Revyl computer CI](https://docs.revyl.com/integrations/github-actions-macos)
 (`runs-on: revyl-macos`), a separate product.
 
 ## Quick Start
 
-This repository's root action, listed on GitHub Marketplace as **Revyl AI**,
-runs one Revyl test or workflow and waits for the result.
+This repository's root action, the one GitHub Marketplace lists, runs one Revyl
+test or workflow and waits for the result.
 
 1. **Sign up** at [app.revyl.ai](https://app.revyl.ai) and create a test or
    workflow. Copy its ID.

@@ -6,8 +6,8 @@ set -euo pipefail
 
 SOURCE="${1:?usage: build-marketplace-action.sh <run-test/action.yml>}"
 
-MARKETPLACE_NAME="Revyl AI"
-MARKETPLACE_DESCRIPTION="Run Revyl end-to-end tests and workflows from CI on cloud iOS and Android devices and web browsers."
+MARKETPLACE_NAME="Revyl CI"
+MARKETPLACE_DESCRIPTION="Post proof and screenshots of your iOS or Android app on pull requests, upload builds, and run tests and workflows."
 
 GENERATED="$(
   printf '# Generated from run-test/action.yml by scripts/build-marketplace-action.sh.\n'

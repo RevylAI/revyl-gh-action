@@ -1,5 +1,15 @@
 # Release Notes
 
+## v2.8.0 - New Marketplace name and look
+
+### Changes
+
+- The GitHub Marketplace listing has a new name and description, and the README
+  has a new banner and a shorter introduction. The listing's URL follows its
+  name, so links to the old listing page stop working.
+- Workflows need no change: `uses: RevylAI/revyl-gh-action@v2` and every action
+  path, input and output stay the same.
+
 ## v2.7.0 - Proof of changes from GitHub Actions
 
 ### Changes
@@ -31,9 +41,9 @@
 
 ### Changes
 
-- The repository root now has an `action.yml`, listed on GitHub Marketplace as
-  **Revyl AI**. `uses: RevylAI/revyl-gh-action@v2` runs a test or workflow with
-  the same inputs and outputs as `run-test`. The sync workflow generates it from
+- The repository root now has an `action.yml`, listed on GitHub Marketplace.
+  `uses: RevylAI/revyl-gh-action@v2` runs a test or workflow with the same
+  inputs and outputs as `run-test`. The sync workflow generates it from
   `run-test/action.yml`; the `run-test`, `run-workflow` and `upload-build` paths
   keep working.
 
