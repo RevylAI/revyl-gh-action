@@ -64,7 +64,10 @@ async function waitForStart(
   dashboardBaseUrl = 'https://app.revyl.ai'
 ) {
   return new Promise((resolve, reject) => {
-    const sseUrl = `${backendBaseUrl}/api/v1/monitor/stream/unified`
+    const owner = testId
+      ? `test_id=${encodeURIComponent(testId)}`
+      : `workflow_id=${encodeURIComponent(workflowId)}`
+    const sseUrl = `${backendBaseUrl}/api/v1/monitor/stream/unified?${owner}`
     const eventSource = new EventSource(sseUrl, {
       headers: { Authorization: `Bearer ${process.env['REVYL_API_KEY']}` }
     })

@@ -113,7 +113,7 @@ async function monitorWorkflow(
     let testsFailed = 0
     let workflowHeaderLogged = false // Prevent duplicate workflow header logging
 
-    const sseUrl = `${backendBaseUrl}/api/v1/monitor/stream/unified`
+    const sseUrl = `${backendBaseUrl}/api/v1/monitor/stream/unified?workflow_id=${encodeURIComponent(workflowId)}`
     const timeoutMs = timeoutSeconds * 1000
     const startTime = Date.now()
 

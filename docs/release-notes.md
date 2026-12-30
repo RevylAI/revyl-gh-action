@@ -1,5 +1,13 @@
 # Release Notes
 
+## v2.8.1 - Keys of people in several organizations
+
+### Changes
+
+- `run-test` and `run-workflow` name the test or workflow they follow, so their
+  live progress works with a personal API key that acts in several
+  organizations. Before, the step failed while the run carried on.
+
 ## v2.8.0 - New Marketplace name and look
 
 ### Changes

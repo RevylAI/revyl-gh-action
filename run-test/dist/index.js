@@ -8200,7 +8200,10 @@ async function waitForStart(
   dashboardBaseUrl = 'https://app.revyl.ai'
 ) {
   return new Promise((resolve, reject) => {
-    const sseUrl = `${backendBaseUrl}/api/v1/monitor/stream/unified`
+    const owner = testId
+      ? `test_id=${encodeURIComponent(testId)}`
+      : `workflow_id=${encodeURIComponent(workflowId)}`
+    const sseUrl = `${backendBaseUrl}/api/v1/monitor/stream/unified?${owner}`
     const eventSource = new EventSource(sseUrl, {
       headers: { Authorization: `Bearer ${process.env['REVYL_API_KEY']}` }
     })
@@ -8442,7 +8445,7 @@ async function monitorTest(
     let finalStatus = null
     let reportLink = null
 
-    const sseUrl = `${backendBaseUrl}/api/v1/monitor/stream/unified`
+    const sseUrl = `${backendBaseUrl}/api/v1/monitor/stream/unified?test_id=${encodeURIComponent(testId)}`
     const eventSource = new EventSource(sseUrl, {
       headers: { Authorization: `Bearer ${process.env['REVYL_API_KEY']}` }
     })
@@ -8832,7 +8835,7 @@ async function monitorWorkflow(
     let testsFailed = 0
     let workflowHeaderLogged = false // Prevent duplicate workflow header logging
 
-    const sseUrl = `${backendBaseUrl}/api/v1/monitor/stream/unified`
+    const sseUrl = `${backendBaseUrl}/api/v1/monitor/stream/unified?workflow_id=${encodeURIComponent(workflowId)}`
     const timeoutMs = timeoutSeconds * 1000
     const startTime = Date.now()
 

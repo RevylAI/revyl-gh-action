@@ -43,7 +43,7 @@ async function monitorTest(
     let finalStatus = null
     let reportLink = null
 
-    const sseUrl = `${backendBaseUrl}/api/v1/monitor/stream/unified`
+    const sseUrl = `${backendBaseUrl}/api/v1/monitor/stream/unified?test_id=${encodeURIComponent(testId)}`
     const eventSource = new EventSource(sseUrl, {
       headers: { Authorization: `Bearer ${process.env['REVYL_API_KEY']}` }
     })
